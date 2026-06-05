@@ -21,7 +21,7 @@ st.markdown("Analisis Penyewaan Sepeda Tahun 2011–2012")
 # LOAD DATA
 # ======================
 
-path = os.path.join(os.path.dirname(__file__), "main_dataa.csv")
+path = os.path.join(os.path.dirname(__file__), "main_data1.csv")
 df = pd.read_csv(path)
 
 df['dteday'] = pd.to_datetime(df['dteday'])
@@ -49,7 +49,7 @@ main_df = df[
 ]
 
 # ======================
-# METRIC
+# KPI
 # ======================
 
 total_rental = int(main_df["cnt"].sum())
@@ -76,8 +76,10 @@ col3.metric(
 st.markdown("---")
 
 # ======================
-# PERTANYAAN 1
+# KONDISI CUACA
 # ======================
+
+st.subheader("Rata-rata Penyewaan Berdasarkan Kondisi Cuaca")
 
 weather_analysis = (
     main_df.groupby("weathersit")["cnt"]
@@ -115,17 +117,19 @@ st.pyplot(fig)
 
 st.write(
     """
-    Kondisi cuaca cerah menghasilkan jumlah penyewaan
-    sepeda yang lebih tinggi dibandingkan kondisi
-    cuaca lainnya.
+    Kondisi cuaca cerah menghasilkan rata-rata
+    penyewaan sepeda tertinggi dibandingkan
+    kondisi cuaca lainnya.
     """
 )
 
 st.markdown("---")
 
 # ======================
-# PERTANYAAN 2
+# MUSIM
 # ======================
+
+st.subheader("Rata-rata Penyewaan Berdasarkan Musim")
 
 season_analysis = (
     main_df.groupby("season")["cnt"]
@@ -164,48 +168,55 @@ st.pyplot(fig2)
 
 st.write(
     """
-    Musim tertentu memiliki tingkat penyewaan
-    yang lebih tinggi dibandingkan musim lainnya.
+    Musim Fall memiliki rata-rata penyewaan
+    sepeda tertinggi dibandingkan musim lainnya.
     """
 )
 
 st.markdown("---")
 
 # ======================
-# TREND BULANAN
+# ANALISIS LANJUTAN
 # ======================
 
-st.subheader("Tren Penyewaan Sepeda per Bulan")
+st.subheader("Distribusi Tingkat Penyewaan")
 
-monthly_rental = (
-    main_df.groupby("mnth")["cnt"]
-    .mean()
-    .reset_index()
+main_df["rental_category"] = pd.cut(
+    main_df["cnt"],
+    bins=[0, 3000, 6000, main_df["cnt"].max()],
+    labels=["Rendah", "Sedang", "Tinggi"]
 )
 
-fig3, ax3 = plt.subplots(figsize=(10, 5))
+fig3, ax3 = plt.subplots(figsize=(8, 5))
 
-sns.lineplot(
-    data=monthly_rental,
-    x="mnth",
-    y="cnt",
-    marker="o",
+sns.countplot(
+    data=main_df,
+    x="rental_category",
+    order=["Rendah", "Sedang", "Tinggi"],
     ax=ax3
 )
 
 ax3.set_title(
-    "Rata-rata Penyewaan Sepeda per Bulan"
+    "Distribusi Tingkat Penyewaan Sepeda"
 )
 
-ax3.set_xlabel("Bulan")
-ax3.set_ylabel("Rata-rata Penyewaan")
+ax3.set_xlabel("Kategori Penyewaan")
+ax3.set_ylabel("Jumlah Hari")
 
 st.pyplot(fig3)
+
+st.write(
+    """
+    Penyewaan sepeda dikelompokkan menjadi
+    kategori Rendah, Sedang, dan Tinggi
+    berdasarkan jumlah penyewaan harian.
+    """
+)
 
 st.markdown("---")
 
 # ======================
-# DATASET
+# PREVIEW DATASET
 # ======================
 
 st.subheader("Preview Dataset")
